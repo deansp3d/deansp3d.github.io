@@ -1,0 +1,143 @@
+:root {
+  color-scheme: light;
+  --teal: #0b8488;
+  --pink: #ff8a9f;
+  --ink: #2a0f16;
+  --bg: #19a9ab;
+  --side: max(4vw, 18px);
+  --display: 'Anybody', 'Arial Black', Impact, sans-serif;
+  --text: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 18px/1.5 var(--text); overflow-x: clip;
+  transition: background-color .7s ease;
+}
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 20; background: #fff; padding: 10px 16px; }
+
+/* top bar */
+.top {
+  position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center;
+  padding: 10px var(--side); font-weight: 650; color: #fff; transition: color .4s; pointer-events: none;
+}
+.top a { pointer-events: auto; text-decoration: none; padding: 10px 0; }
+.top a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.top nav { display: flex; gap: 26px; }
+.past .top { color: var(--ink); }
+.top a { border-radius: 6px; transition: background-color .7s ease; }
+.past .top a { background: var(--bg); padding-inline: 12px; margin-inline: -12px; }
+.past .top nav { gap: 30px; }
+
+/* 3D stage */
+.stage { height: 235vh; background: var(--teal); color: #fff; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; touch-action: pan-y; cursor: grab; }
+#scene:active { cursor: grabbing; }
+.ready #scene { opacity: 1; }
+.hero {
+  position: absolute; inset: auto var(--side) clamp(22px, 5vh, 52px); display: flex; justify-content: space-between; align-items: end; gap: 24px;
+  pointer-events: none;
+}
+.hero h1 { font: 700 clamp(26px, 2.7vw, 44px)/1.08 var(--display); font-stretch: 100%; max-width: 12em; text-wrap: balance; }
+.hero .hint { max-width: 15em; text-align: right; font-weight: 550; line-height: 1.35; }
+.steps { position: absolute; left: var(--side); top: 50%; width: min(40vw, 560px); pointer-events: none; }
+.step { position: absolute; inset: 0 0 auto; transform: translateY(-50%); opacity: 0; }
+.step h2 { font: 850 clamp(44px, 6.4vw, 108px)/.95 var(--display); font-stretch: 100%; margin-bottom: 20px; }
+.step p { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; max-width: 24em; }
+.modes {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; padding: 4px; gap: 2px;
+  background: #1d1d1de0; border-radius: 9px; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+}
+.modes.on { opacity: 1; visibility: visible; }
+.modes button { width: 44px; height: 40px; padding: 9px; border: 0; border-radius: 6px; background: none; color: #d6d6d6; }
+.modes button:hover { background: #3c3c3c; }
+.modes button[aria-pressed=true] { background: #4772b3; color: #fff; }
+.modes svg { display: block; width: 100%; height: 100%; }
+
+/* no WebGL or no connection to the 3D library: show the real render */
+.no3d .stage { height: 100svh; }
+.no3d .pin { background: linear-gradient(#0000 50%, #04383bcc), url(media/wine-cans.jpg) center/cover; }
+.no3d .steps, .no3d .modes, .no3d #scene, .no3d .hint { display: none; }
+
+/* work */
+.work { padding: 14vh var(--side) 8vh; overflow-x: clip; }
+.stretch { font: 850 clamp(56px, 15vw, 260px)/.86 var(--display); font-stretch: var(--w, 100%); white-space: nowrap; }
+.work > .stretch { margin-bottom: 4vh; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 9vh, 100px) clamp(16px, 2.4vw, 40px); align-items: start; }
+.card { perspective: 1400px; position: relative; }
+.card.big { grid-column: 1 / -1; }
+/* the whole picture always fits on screen, with its title, whatever its shape */
+.card { --room: calc(100svh - 230px); --ratio: 1.78; }
+.show { position: relative; width: min(100%, var(--room) * var(--ratio)); margin-inline: auto; }
+.card.with { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.card.with .show { width: min(76%, var(--room) * var(--ratio)); }
+.props { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.props img { position: absolute; height: auto; max-width: none; transform: translateY(-50%); transform-origin: 50% 90%; will-change: transform; }
+.frame {
+  display: block; width: 100%; padding: 0; border: 0; background: #0002; position: relative; overflow: hidden; cursor: zoom-in;
+  border-radius: 6px; transform: rotateX(calc(var(--ry, 0) * -3deg)) rotateY(calc(var(--rx, 0) * 4deg)) scale(var(--s, 1));
+  transition: transform .25s ease-out;
+}
+.frame img, .frame video { display: block; width: 100%; height: auto; }
+.frame::after {
+  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #fff, #fff0 42%);
+}
+.frame:hover::after { opacity: .75; }
+.cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding-top: 16px; }
+.cap h3 { font: 800 clamp(26px, 3.5vw, 60px)/1 var(--display); font-stretch: var(--w, 100%); }
+.big .cap { flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; }
+.card:not(.big) .cap h3 { font-size: clamp(24px, 2.4vw, 40px); }
+.cap p { font-weight: 550; }
+.empty { grid-column: 1 / -1; font-size: 24px; }
+
+/* contact */
+.contact { position: relative; min-height: 100vh; padding: 20vh var(--side) 12vh; overflow: clip; display: flex; flex-direction: column; justify-content: center; align-items: start; }
+.contact > :not(.trail) { position: relative; z-index: 1; }
+.contact .stretch { font-size: clamp(36px, 7.7vw, 150px); white-space: normal; line-height: .95; }
+.contact p { max-width: 34em; margin: 34px 0 7vh; font-size: clamp(18px, 1.6vw, 24px); }
+.mail { display: block; max-width: 100%; font: 700 clamp(20px, 5.4vw, 96px)/1.1 var(--display); text-decoration: none; white-space: nowrap; }
+.mail span { display: inline-block; }
+.copy { margin-top: 28px; min-height: 48px; padding: 10px 24px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 650; }
+.copy:hover { background: #4a1c27; }
+.trail { position: absolute; inset: 0; pointer-events: none; }
+.trail img { position: absolute; width: clamp(130px, 17vw, 280px); border-radius: 5px; transform: translate(-50%, -50%); }
+
+/* viewer */
+dialog#viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0e0a0b; color: #fff; overflow: hidden; }
+#viewer:not([open]) { display: none; }
+#viewer[open] { display: flex; flex-direction: column; }
+.view { flex: 1; min-height: 0; position: relative; overflow: hidden; display: grid; place-items: center; touch-action: none; }
+.view img, .view video { max-width: 100%; max-height: 100%; cursor: zoom-in; }
+.view.full img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; cursor: move; }
+.viewbar { display: flex; align-items: center; gap: 8px; padding: 10px var(--side); }
+.viewbar p { flex: 1; line-height: 1.25; }
+.viewbar span { opacity: .75; margin-left: 10px; }
+.viewbar button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 6px; background: #ffffff1f; }
+.viewbar button:hover { background: #ffffff3d; }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .hero { flex-direction: column; align-items: start; gap: 12px; }
+  .hero .hint { text-align: left; max-width: none; }
+  .steps { top: auto; bottom: 100px; width: auto; right: var(--side); }
+  .step { inset: auto 0 0; transform: none; }
+  .step h2 { margin-bottom: 10px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .card.with .show { width: 100%; }
+  .card.with { min-height: 92svh; }
+  .viewbar { flex-wrap: wrap; }
+  .viewbar p { flex-basis: 100%; }
+  .viewbar span { display: block; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .frame { transition: none; transform: none; }
+}

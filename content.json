@@ -1,0 +1,49 @@
+{
+  "name": "Dean",
+  "tagline": "I make 3D product renders in Blender.",
+  "workTitle": "Work",
+  "contactTitle": "Got a product?",
+  "contactText": "Clean shots for your shop page, or creative scenes for social media. Tell me which products you'd like to see and I'll send you a quote.",
+  "email": "deansp3d@gmail.com",
+  "projects": [
+    {
+      "id": "wine-cans",
+      "type": "image",
+      "src": "media/wine-cans.jpg",
+      "small": "media/wine-cans-small.jpg",
+      "w": 2528,
+      "h": 1422,
+      "title": "Pinot Grigio cans",
+      "note": "Personal project",
+      "tint": "#19a9ab",
+      "size": "big",
+      "props": "ice"
+    },
+    {
+      "id": "honey-jar",
+      "type": "image",
+      "src": "media/honey-jar.jpg",
+      "small": "media/honey-jar-small.jpg",
+      "w": 2560,
+      "h": 1440,
+      "title": "Honey jar",
+      "note": "Personal project",
+      "tint": "#ec9a2c",
+      "size": "big",
+      "props": "flowers"
+    },
+    {
+      "id": "serum-cliff",
+      "type": "image",
+      "src": "media/serum-cliff.jpg",
+      "small": "media/serum-cliff-small.jpg",
+      "w": 2560,
+      "h": 1440,
+      "title": "Olive face serum",
+      "note": "Personal project",
+      "tint": "#a9ab4a",
+      "size": "big",
+      "props": "bonsai"
+    }
+  ]
+}
